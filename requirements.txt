@@ -1,0 +1,6 @@
+# Zero-dependency-first: Python 3.10+ standard library runs the full engine,
+# CLI, statistical tests, SQLite telemetry store, and local web dashboard.
+#
+# Optional accelerators for downstream extensions (uncomment if desired):
+# numpy>=1.26.0
+# scipy>=1.11.0

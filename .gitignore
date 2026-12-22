@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Runtime SQLite database (auto-initialized from data/sample_pull_logs.json)
+data/observations.db
+data/observations.db-journal
+data/observations.db-wal
+data/observations.db-shm
+
+# Local exports & OS/editor clutter
+exports/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

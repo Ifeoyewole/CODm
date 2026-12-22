@@ -1,0 +1,29 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit and Monte Carlo convergence tests
+        run: python -m unittest discover -s tests -v
+
+      - name: CLI smoke checks
+        run: |
+          python run_lab.py presets
+          python run_lab.py exact --preset codm_standard_legendary --region 10_cp
+          python run_lab.py optimize --preset codm_standard_legendary --target epic_plus --discount 1cp_spin1
+          python run_lab.py drift --target epic_plus --spins 1-3

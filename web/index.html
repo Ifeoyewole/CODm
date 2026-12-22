@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gacha Logic &amp; Depleting-Pool Probability Lab</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-alt: #182233;
+      --border: #26344d;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(90deg, #0f172a, #172554);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
+    header .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: #0e1420;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    nav button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main { padding: 20px 24px 48px; max-width: 1400px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #f8fafc; }
+    .card h3 { margin: 14px 0 8px; font-size: 0.92rem; color: var(--accent); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    input, select, textarea {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+    textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; min-height: 92px; }
+    button.btn {
+      background: var(--accent);
+      color: #06131f;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button.btn.secondary { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); }
+    button.btn:hover { filter: brightness(1.08); }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .kpi .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .v { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; background: rgba(255, 255, 255, 0.02); }
+    tr.sweet td { background: rgba(52, 211, 153, 0.08); }
+    tr.cliff td { background: rgba(251, 191, 36, 0.10); }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill.good { background: rgba(52, 211, 153, 0.18); color: var(--good); }
+    .pill.warn { background: rgba(251, 191, 36, 0.2); color: var(--warn); }
+    .pill.bad { background: rgba(248, 113, 113, 0.18); color: var(--bad); }
+    canvas {
+      width: 100%;
+      height: 270px;
+      background: #0d131f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    .status-msg { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+    .scroll-x { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gacha Logic &amp; Depleting-Pool Probability Lab</h1>
+      <div class="sub">100% Local-First Offline Statistical Engine &middot; CODM &amp; Free Fire Draw Systems</div>
+    </div>
+    <span class="badge" id="healthBadge">Connecting...</span>
+  </header>
+
+  <nav>
+    <button class="active" data-tab="strategy">1. Strategy Matrix &amp; Batch Runner</button>
+    <button data-tab="inspector">2. Custom ? Odds Inspector</button>
+    <button data-tab="drift">3. Hypothesis &amp; Timing Drift Lab</button>
+  </nav>
+
+  <main>
+    <!-- VIEW 1: STRATEGY MATRIX & BATCH RUNNER -->
+    <section id="tab-strategy" class="tab-pane active">
+      <div class="card">
+        <h2>Stop-Loss Curve &amp; Multi-Preset Strategy Sweep</h2>
+        <div class="controls">
+          <label>Preset
+            <select id="stPreset"></select>
+          </label>
+          <label>Region Tier
+            <select id="stRegion"></select>
+          </label>
+          <label>Target Tier
+            <select id="stTarget">
+              <option value="main_weapon">Main Weapon (0.08%)</option>
+              <option value="operator_plus">Operator+ (1.33%)</option>
+              <option value="epic_plus" selected>Epic+ Combined (5.33%)</option>
+              <option value="mid_tier_plus">Mid-Tier+ Combined (10.00%)</option>
+            </select>
+          </label>
+          <label>Discount Modifier
+            <select id="stDiscount">
+              <option value="none">None (Standard)</option>
+              <option value="1cp_spin1" selected>1 CP Spin-1 Voucher</option>
+              <option value="half_first_3">50% Off First 3 Spins</option>
+              <option value="rebate_15pct">+15% CP Rebate</option>
+            </select>
+          </label>
+          <label>Max Budget Filter
+            <input type="number" id="stBudget" placeholder="e.g. 500" style="width:110px" />
+          </label>
+          <button class="btn" id="btnRunCurve">Evaluate Curve</button>
+          <button class="btn secondary" id="btnRunSweep">Run Full Sweep</button>
+        </div>
+        <div class="kpi-row" id="strategyKpis"></div>
+        <canvas id="strategyCanvas" width="1100" height="270"></canvas>
+        <div class="status-msg" id="strategyStatus"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Spin-by-Spin Stop-Loss Breakdown</h2>
+          <div class="scroll-x">
+            <table id="curveTable">
+              <thead>
+                <tr>
+                  <th>Spin Cap</th><th>Spin Cost</th><th>Cum Cost</th><th>Cum Hit %</th><th>EV Eff / 100</th><th>E[Spend]</th><th>Tag</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Top Cross-Preset Sweet Spots (30%&ndash;70% Hit Window)</h2>
+          <div class="scroll-x">
+            <table id="sweepTable">
+              <thead>
+                <tr>
+                  <th>Preset</th><th>Region</th><th>Discount</th><th>Cap</th><th>Cost</th><th>Hit %</th><th>Eff/100</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CUSTOM ? ODDS INSPECTOR -->
+    <section id="tab-inspector" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Custom ? Panel Odds Table</h2>
+          <div class="controls">
+            <label>Load Preset Template
+              <select id="insTemplate"></select>
+            </label>
+            <label>MC Stress Trials
+              <input type="number" id="insTrials" value="25000" min="1000" max="200000" style="width:110px" />
+            </label>
+            <button class="btn" id="btnInsExact">Compute Exact + MC</button>
+          </div>
+          <label>Paste ? Table Text (e.g., <code>Main Weapon: 0.08%</code>)
+            <textarea id="insPaste" placeholder="Main Weapon: 0.08%&#10;Operator Skin: 1.25%&#10;Secondary Epic: 4.00%&#10;Parachute: 94.67%"></textarea>
+          </label>
+          <div style="margin-top:8px;">
+            <button class="btn secondary" id="btnParseText">Parse ? Text Into Editor</button>
+          </div>
+          <h3>Editable Items &amp; Spin Costs</h3>
+          <div class="scroll-x">
+            <table id="insEditTable">
+              <thead>
+                <tr><th>#</th><th>Item Name</th><th>Base Weight (%)</th><th>Spin Cost</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Exact Analytical vs. Monte Carlo Spin-by-Spin Distribution</h2>
+          <div class="controls">
+            <label>Inspect Item Curve
+              <select id="insItemSelect"></select>
+            </label>
+            <span class="status-msg" id="insAccuracy"></span>
+          </div>
+          <canvas id="inspectorCanvas" width="700" height="270"></canvas>
+          <h3>Item Summary (Exact DP)</h3>
+          <div class="scroll-x">
+            <table id="insResultTable">
+              <thead>
+                <tr><th>Item</th><th>Weight</th><th>Spin 1&ndash;3</th><th>Last 2 Spins</th><th>E[Spin]</th><th>E[Cost]</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HYPOTHESIS & TIMING DRIFT LAB -->
+    <section id="tab-drift" class="tab-pane">
+      <div class="card">
+        <h2>Observational Drift &amp; Timing Verification (Zero-CP Telemetry)</h2>
+        <div class="controls">
+          <label>Baseline Preset
+            <select id="drPreset"></select>
+          </label>
+          <label>Target Tier
+            <select id="drTarget">
+              <option value="main_weapon">Main Weapon</option>
+              <option value="operator_plus">Operator+</option>
+              <option value="epic_plus" selected>Epic+ Combined</option>
+              <option value="mid_tier_plus">Mid-Tier+ Combined</option>
+            </select>
+          </label>
+          <label>Spin Window
+            <select id="drWindow">
+              <option value="1-3" selected>Spins 1&ndash;3</option>
+              <option value="1-5">Spins 1&ndash;5</option>
+            </select>
+          </label>
+          <button class="btn" id="btnRefreshDrift">Recompute Drift</button>
+        </div>
+        <div class="kpi-row" id="driftKpis"></div>
+        <canvas id="driftCanvas" width="1100" height="270"></canvas>
+        <div class="status-msg" id="driftPowerNote"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Segment Comparisons (Z-Score, Wilson 95% CI, BH-FDR)</h2>
+          <div class="scroll-x">
+            <table id="driftTable">
+              <thead>
+                <tr><th>Segment</th><th>N</th><th>Hits</th><th>Obs %</th><th>Base %</th><th>Z</th><th>p (BH Adj)</th><th>Verdict</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Log Zero-CP Observation / Batch Import</h2>
+          <div class="controls">
+            <label>Draw Name <input id="obsDrawName" value="Custom Voucher Pull" /></label>
+            <label>Draw Type <select id="obsDrawType"></select></label>
+            <label>Spin # <input id="obsSpin" type="number" value="1" min="1" max="10" style="width:70px" /></label>
+            <label>Won Tier
+              <select id="obsWonTier">
+                <option value="parachute">parachute</option>
+                <option value="wingsuit_charm">wingsuit_charm</option>
+                <option value="vehicle_backpack">vehicle_backpack</option>
+                <option value="tactical_lethal">tactical_lethal</option>
+                <option value="avatar_frame">avatar_frame</option>
+                <option value="calling_card">calling_card</option>
+                <option value="emote_melee">emote_melee</option>
+                <option value="secondary_epic">secondary_epic</option>
+                <option value="operator">operator</option>
+                <option value="main_weapon">main_weapon</option>
+              </select>
+            </label>
+            <label>Time Window
+              <select id="obsTime">
+                <option value="00_00_utc_reset">00:00 UTC Reset</option>
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="night">Night</option>
+              </select>
+            </label>
+            <label>Session State
+              <select id="obsSession">
+                <option value="fresh_login">Fresh Login</option>
+                <option value="post_loss">Post-Loss</option>
+                <option value="dormant_return">Dormant Return</option>
+                <option value="normal">Normal</option>
+              </select>
+            </label>
+            <button class="btn" id="btnAddObs">Add Observation</button>
+          </div>
+          <h3>Batch CSV Import</h3>
+          <textarea id="obsCsv" placeholder="draw_name,draw_type,region_tier,spin_number,won_tier,cp_spent,coupon_used,time_window,session_state,source,notes"></textarea>
+          <div style="margin-top:8px;">
+            <button class="btn secondary" id="btnImportCsv">Import CSV Rows</button>
+            <span class="status-msg" id="obsStatus"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { presets: {}, lastExact: null, lastMc: null };
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function setupTabs() {
+      document.querySelectorAll("nav button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        });
+      });
+    }
+
+    function populateRegions(presetKey, selectEl) {
+      const p = state.presets[presetKey];
+      selectEl.innerHTML = "";
+      if (!p) return;
+      Object.keys(p.regional_ladders).forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r;
+        opt.textContent = `${r} (${p.regional_totals[r].toLocaleString()} ${p.currency})`;
+        if (r === p.default_region) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function drawStrategyChart(curve) {
+      const canvas = document.getElementById("strategyCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { l: 64, r: 42, t: 28, b: 40 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+      const rows = curve.spin_rows;
+      const maxCost = Math.max(...rows.map((r) => r.cumulative_cost), 1);
+
+      // Grid lines
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = pad.t + (plotH * g) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#93a4bd";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(`${100 - g * 25}%`, 14, y + 4);
+      }
+
+      // Cost bars (normalized)
+      const stepX = plotW / rows.length;
+      rows.forEach((r, idx) => {
+        const x = pad.l + idx * stepX + stepX * 0.2;
+        const bw = stepX * 0.6;
+        const bh = (r.cumulative_cost / maxCost) * plotH;
+        ctx.fillStyle = r.is_ev_cliff ? "rgba(251,191,36,0.35)" : "rgba(129,140,248,0.22)";
+        ctx.fillRect(x, pad.t + plotH - bh, bw, bh);
+        ctx.fillStyle = "#93a4bd";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(`S${r.spin_cap}`, x + bw * 0.25, H - 14);
+      });
+
+      // Cumulative probability curve
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      rows.forEach((r, idx) => {
+        const cx = pad.l + idx * stepX + stepX * 0.5;
+        const cy = pad.t + plotH * (1 - r.cumulative_hit_prob);
+        if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+
+      // Points + EV cliff highlight
+      rows.forEach((r, idx) => {
+        const cx = pad.l + idx * stepX + stepX * 0.5;
+        const cy = pad.t + plotH * (1 - r.cumulative_hit_prob);
+        ctx.fillStyle = r.is_ev_cliff ? "#fbbf24" : (r.sweet_spot ? "#34d399" : "#38bdf8");
+        ctx.beginPath(); ctx.arc(cx, cy, r.is_ev_cliff ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = "#e6edf7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Blue line: Cumulative Hit %  |  Bars: Cumulative ${curve.currency}  |  Gold dot: EV Cliff (Spin ${curve.ev_cliff_spin})`, pad.l, 18);
+    }
+
+    async function runCurve() {
+      const preset = document.getElementById("stPreset").value;
+      const region_tier = document.getElementById("stRegion").value;
+      const target_tier = document.getElementById("stTarget").value;
+      const discount = document.getElementById("stDiscount").value;
+      const status = document.getElementById("strategyStatus");
+      status.textContent = "Computing exact DP curve...";
+      try {
+        const curve = await api("/api/optimize", {
+          method: "POST",
+          body: JSON.stringify({ mode: "curve", preset, region_tier, target_tier, discount }),
+        });
+        const q = curve.uncapped_spend_quantiles;
+        document.getElementById("strategyKpis").innerHTML = `
+          <div class="kpi"><div class="k">EV Cliff Spin</div><div class="v">Spin ${curve.ev_cliff_spin}</div></div>
+          <div class="kpi"><div class="k">Peak Efficiency</div><div class="v">Spin ${curve.best_ev_efficiency_spin}</div></div>
+          <div class="kpi"><div class="k">Uncapped Median (P50)</div><div class="v">${q.p50.toLocaleString()} ${curve.currency}</div></div>
+          <div class="kpi"><div class="k">P25 / P75 / P90</div><div class="v">${q.p25.toLocaleString()} / ${q.p75.toLocaleString()} / ${q.p90.toLocaleString()}</div></div>
+        `;
+        const tbody = document.querySelector("#curveTable tbody");
+        tbody.innerHTML = curve.spin_rows.map((r) => `
+          <tr class="${r.is_ev_cliff ? "cliff" : (r.sweet_spot ? "sweet" : "")}">
+            <td>Spin ${r.spin_cap}</td>
+            <td>${r.spin_cost}</td>
+            <td>${r.cumulative_cost.toLocaleString()}</td>
+            <td>${(r.cumulative_hit_prob * 100).toFixed(2)}%</td>
+            <td>${r.ev_efficiency_per_100.toFixed(5)}</td>
+            <td>${r.expected_spend_with_stop_loss.toFixed(1)}</td>
+            <td>${r.is_ev_cliff ? '<span class="pill warn">EV CLIFF</span>' : (r.sweet_spot ? '<span class="pill good">SWEET SPOT</span>' : "")}</td>
+          </tr>
+        `).join("");
+        drawStrategyChart(curve);
+        status.textContent = `Evaluated ${curve.preset_name} (${curve.region_tier}, ${curve.discount_label}).`;
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function runSweep() {
+      const budgetRaw = document.getElementById("stBudget").value;
+      const target = document.getElementById("stTarget").value;
+      const res = await api("/api/optimize", {
+        method: "POST",
+        body: JSON.stringify({
+          max_budget: budgetRaw ? Number(budgetRaw) : null,
+          target_tiers: [target],
+        }),
+      });
+      const list = res.top_sweet_spots.length ? res.top_sweet_spots : res.top_strategies.slice(0, 15);
+      document.querySelector("#sweepTable tbody").innerHTML = list.map((r) => `
+        <tr class="${r.sweet_spot ? "sweet" : ""}">
+          <td>${r.preset_key}</td>
+          <td>${r.region_tier}</td>
+          <td>${r.discount}</td>
+          <td>S${r.spin_cap}</td>
+          <td>${r.cumulative_cost.toLocaleString()}</td>
+          <td>${(r.cumulative_hit_prob * 100).toFixed(2)}%</td>
+          <td>${r.ev_efficiency_per_100.toFixed(5)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function loadInspectorTemplate(presetKey) {
+      const p = state.presets[presetKey];
+      if (!p) return;
+      const ladder = p.regional_ladders[p.default_region];
+      const items = p.items.slice(0, ladder.length);
+      renderInspectorEditor(items, ladder);
+    }
+
+    function renderInspectorEditor(items, ladder) {
+      const tbody = document.querySelector("#insEditTable tbody");
+      tbody.innerHTML = items.map((it, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><input class="ed-name" value="${it.name.replace(/"/g, "&quot;")}" style="width:100%" /></td>
+          <td><input class="ed-weight" type="number" step="0.01" value="${it.weight}" style="width:90px" /></td>
+          <td><input class="ed-cost" type="number" step="1" value="${ladder[idx] ?? ladder[ladder.length - 1] ?? 10}" style="width:85px" /></td>
+        </tr>
+      `).join("");
+    }
+
+    function drawInspectorChart(itemIdx) {
+      const exact = state.lastExact;
+      const mc = state.lastMc;
+      if (!exact) return;
+      const canvas = document.getElementById("inspectorCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { l: 55, r: 24, t: 28, b: 36 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+      const exRow = exact.items[itemIdx].spin_probs;
+      const mcRow = mc ? mc.items[itemIdx].spin_probs : null;
+      const maxP = Math.max(...exRow, ...(mcRow || [0]), 0.05);
+      const step = plotW / exRow.length;
+
+      exRow.forEach((p, s) => {
+        const x = pad.l + s * step + step * 0.14;
+        const bw = step * 0.34;
+        const h1 = (p / maxP) * plotH;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x, pad.t + plotH - h1, bw, h1);
+
+        if (mcRow) {
+          const h2 = (mcRow[s] / maxP) * plotH;
+          ctx.fillStyle = "#34d399";
+          ctx.fillRect(x + bw + 2, pad.t + plotH - h2, bw, h2);
+        }
+        ctx.fillStyle = "#93a4bd";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(`S${s + 1}`, x + 4, H - 12);
+      });
+
+      ctx.fillStyle = "#e6edf7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Spin PMF for "${exact.items[itemIdx].name}"  |  Cyan: Exact DP  |  Green: Monte Carlo`, pad.l, 18);
+    }
+
+    async function runInspector() {
+      const names = [...document.querySelectorAll(".ed-name")].map((i) => i.value.trim());
+      const weights = [...document.querySelectorAll(".ed-weight")].map((i) => Number(i.value));
+      const costs = [...document.querySelectorAll(".ed-cost")].map((i) => Number(i.value));
+      const trials = Number(document.getElementById("insTrials").value) || 25000;
+      const items = names.map((name, i) => ({ name, weight: weights[i], tier: `tier_${i + 1}` }));
+
+      const [exact, mc] = await Promise.all([
+        api("/api/exact", { method: "POST", body: JSON.stringify({ items, spin_costs: costs }) }),
+        api("/api/simulate", { method: "POST", body: JSON.stringify({ items, spin_costs: costs, trials }) }),
+      ]);
+      state.lastExact = exact;
+      state.lastMc = mc;
+
+      let maxErr = 0;
+      exact.items.forEach((it, i) => it.spin_probs.forEach((p, s) => {
+        maxErr = Math.max(maxErr, Math.abs(p - mc.items[i].spin_probs[s]));
+      }));
+      document.getElementById("insAccuracy").textContent = `MC (${trials.toLocaleString()} trials) max error vs Exact DP: ${(maxErr * 100).toFixed(3)}%`;
+
+      const sel = document.getElementById("insItemSelect");
+      sel.innerHTML = exact.items.map((it, i) => `<option value="${i}">${it.name} (${it.base_weight}%)</option>`).join("");
+      sel.onchange = () => drawInspectorChart(Number(sel.value));
+      drawInspectorChart(0);
+
+      document.querySelector("#insResultTable tbody").innerHTML = exact.items.map((it) => {
+        const n = it.spin_probs.length;
+        const s13 = (it.cumulative_probs[Math.min(2, n - 1)] * 100).toFixed(3);
+        const last2 = (((it.spin_probs[n - 2] || 0) + it.spin_probs[n - 1]) * 100).toFixed(2);
+        return `<tr><td>${it.name}</td><td>${it.base_weight}%</td><td>${s13}%</td><td>${last2}%</td><td>${it.expected_spin}</td><td>${it.expected_cost.toLocaleString()}</td></tr>`;
+      }).join("");
+    }
+
+    function drawDriftChart(report) {
+      const canvas = document.getElementById("driftCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const segments = [
+        ...report.by_time_window.map((r) => ({ label: `T:${r.segment_value}`, ...r })),
+        ...report.by_session_state.map((r) => ({ label: `S:${r.segment_value}`, ...r })),
+      ];
+      if (!segments.length) return;
+
+      const pad = { l: 55, r: 24, t: 28, b: 48 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+      const maxRate = Math.max(0.25, ...segments.map((s) => s.wilson_ci_95[1]));
+      const step = plotW / segments.length;
+
+      // Baseline dashed line
+      const baseY = pad.t + plotH * (1 - report.overall.expected_rate / maxRate);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.beginPath(); ctx.moveTo(pad.l, baseY); ctx.lineTo(W - pad.r, baseY); ctx.stroke();
+      ctx.restore();
+
+      segments.forEach((s, i) => {
+        const cx = pad.l + i * step + step * 0.5;
+        const yObs = pad.t + plotH * (1 - s.observed_rate / maxRate);
+        const yLo = pad.t + plotH * (1 - s.wilson_ci_95[0] / maxRate);
+        const yHi = pad.t + plotH * (1 - s.wilson_ci_95[1] / maxRate);
+
+        ctx.strokeStyle = s.significant ? "#f87171" : "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, yHi); ctx.lineTo(cx, yLo); ctx.stroke();
+
+        ctx.fillStyle = s.significant ? "#f87171" : "#34d399";
+        ctx.beginPath(); ctx.arc(cx, yObs, 5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#93a4bd";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(s.label.slice(0, 14), cx - 28, H - 16);
+      });
+
+      ctx.fillStyle = "#e6edf7";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Observed Hit Rate & 95% Wilson CI per Slice  |  Gold dashed line: Exact Baseline (${(report.overall.expected_rate * 100).toFixed(2)}%)`, pad.l, 18);
+    }
+
+    async function refreshDrift() {
+      const preset = document.getElementById("drPreset").value;
+      const target = document.getElementById("drTarget").value;
+      const [lo, hi] = document.getElementById("drWindow").value.split("-");
+      const report = await api(`/api/drift?preset=${encodeURIComponent(preset)}&target_tier=${encodeURIComponent(target)}&spin_min=${lo}&spin_max=${hi}`);
+      const ov = report.overall;
+      document.getElementById("driftKpis").innerHTML = `
+        <div class="kpi"><div class="k">Observations (Window / DB)</div><div class="v">${ov.trials} / ${report.total_observations_in_db}</div></div>
+        <div class="kpi"><div class="k">Observed vs Exact Base</div><div class="v">${(ov.observed_rate * 100).toFixed(2)}% vs ${(ov.expected_rate * 100).toFixed(2)}%</div></div>
+        <div class="kpi"><div class="k">Lift Z-Score &amp; p-value</div><div class="v">Z=${ov.z_score.toFixed(2)} (p=${ov.p_value.toFixed(4)})</div></div>
+        <div class="kpi"><div class="k">95% Wilson CI</div><div class="v">[${(ov.wilson_ci_95[0] * 100).toFixed(1)}%, ${(ov.wilson_ci_95[1] * 100).toFixed(1)}%]</div></div>
+      `;
+      const pg = report.power_guidance;
+      document.getElementById("driftPowerNote").textContent =
+        `Power guidance: ~${pg.draws_needed_for_25pct_relative_lift.toLocaleString()} draws needed to detect +25% lift (~${pg.draws_needed_for_50pct_relative_lift.toLocaleString()} for +50%). ${pg.note}`;
+
+      const rows = [ov, ...report.by_time_window, ...report.by_session_state];
+      document.querySelector("#driftTable tbody").innerHTML = rows.map((r) => {
+        const pillCls = r.significant ? "bad" : (r.verdict === "consistent_with_fair_rng" ? "good" : "warn");
+        const pTxt = r.adjusted_p_value !== null ? `${r.p_value.toFixed(4)} (${r.adjusted_p_value.toFixed(4)})` : r.p_value.toFixed(4);
+        return `<tr>
+          <td>${r.segment_key}: ${r.segment_value}</td>
+          <td>${r.trials}</td>
+          <td>${r.hits}</td>
+          <td>${(r.observed_rate * 100).toFixed(2)}%</td>
+          <td>${(r.expected_rate * 100).toFixed(2)}%</td>
+          <td>${r.z_score.toFixed(2)}</td>
+          <td>${pTxt}</td>
+          <td><span class="pill ${pillCls}">${r.verdict}</span></td>
+        </tr>`;
+      }).join("");
+      drawDriftChart(report);
+    }
+
+    async function init() {
+      setupTabs();
+      const [health, presetData] = await Promise.all([api("/api/health"), api("/api/presets")]);
+      document.getElementById("healthBadge").textContent =
+        `Offline Engine OK · ${health.presets_loaded} Presets · ${health.observations_count} Logs`;
+      state.presets = presetData.presets;
+
+      const depletingKeys = Object.keys(state.presets).filter((k) => state.presets[k].mechanic !== "pity_armory");
+      ["stPreset", "insTemplate", "drPreset", "obsDrawType"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = depletingKeys.map((k) => `<option value="${k}">${state.presets[k].name}</option>`).join("");
+      });
+
+      document.getElementById("stPreset").addEventListener("change", (e) => {
+        populateRegions(e.target.value, document.getElementById("stRegion"));
+      });
+      populateRegions(depletingKeys[0], document.getElementById("stRegion"));
+
+      document.getElementById("insTemplate").addEventListener("change", (e) => loadInspectorTemplate(e.target.value));
+      loadInspectorTemplate(depletingKeys[0]);
+
+      document.getElementById("btnRunCurve").onclick = runCurve;
+      document.getElementById("btnRunSweep").onclick = runSweep;
+      document.getElementById("btnInsExact").onclick = runInspector;
+      document.getElementById("btnParseText").onclick = async () => {
+        const content = document.getElementById("insPaste").value;
+        if (!content.trim()) return;
+        const parsed = await api("/api/ingest", { method: "POST", body: JSON.stringify({ format: "text", content }) });
+        const ladder = parsed.preset.regional_ladders[parsed.preset.default_region];
+        renderInspectorEditor(parsed.preset.items, ladder);
+      };
+      document.getElementById("btnRefreshDrift").onclick = refreshDrift;
+
+      document.getElementById("btnAddObs").onclick = async () => {
+        const res = await api("/api/observations", {
+          method: "POST",
+          body: JSON.stringify({
+            draw_name: document.getElementById("obsDrawName").value,
+            draw_type: document.getElementById("obsDrawType").value,
+            region_tier: "10_cp",
+            spin_number: Number(document.getElementById("obsSpin").value),
+            won_tier: document.getElementById("obsWonTier").value,
+            cp_spent: 0,
+            coupon_used: "zero_cp_voucher",
+            time_window: document.getElementById("obsTime").value,
+            session_state: document.getElementById("obsSession").value,
+            source: "web_dashboard",
+            notes: "Logged via dashboard",
+          }),
+        });
+        document.getElementById("obsStatus").textContent = `Saved observation #${res.id} (total: ${res.total}).`;
+        refreshDrift();
+      };
+
+      document.getElementById("btnImportCsv").onclick = async () => {
+        const csv = document.getElementById("obsCsv").value;
+        if (!csv.trim()) return;
+        const res = await api("/api/observations", { method: "POST", body: JSON.stringify({ csv }) });
+        document.getElementById("obsStatus").textContent = `Imported ${res.inserted} CSV row(s) (total: ${res.total}).`;
+        refreshDrift();
+      };
+
+      await Promise.all([runCurve(), runSweep(), runInspector(), refreshDrift()]);
+    }
+
+    init().catch((err) => {
+      document.getElementById("healthBadge").textContent = `Error: ${err.message}`;
+    });
+  </script>
+</body>
+</html>
