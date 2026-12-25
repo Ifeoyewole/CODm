@@ -1,0 +1,203 @@
+{
+  "generated_at": "2026-12-25T18:12:26.156765+00:00",
+  "provider": "rea-cli",
+  "target_dir": "data\\apks",
+  "apk_count": 7,
+  "so_count": 0,
+  "apk_slices": [
+    {
+      "apk": "data\\apks\\base.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": [
+        "META-INF/androidx.drawerlayout_drawerlayout.version",
+        "META-INF/androidx.vectordrawable_vectordrawable-animated.version",
+        "META-INF/androidx.vectordrawable_vectordrawable.version",
+        "res/drawable/abc_btn_borderless_material.xml",
+        "res/drawable/abc_btn_check_material.xml",
+        "res/drawable/abc_btn_check_material_anim.xml",
+        "res/drawable/abc_btn_default_mtrl_shape.xml",
+        "res/drawable/abc_btn_radio_material.xml",
+        "res/drawable/abc_btn_radio_material_anim.xml",
+        "res/drawable/abc_cab_background_internal_bg.xml",
+        "res/drawable/abc_cab_background_top_material.xml",
+        "res/drawable/abc_ic_ab_back_material.xml",
+        "res/drawable/abc_ic_arrow_drop_right_black_24dp.xml",
+        "res/drawable/abc_ic_clear_material.xml",
+        "res/drawable/abc_ic_go_search_api_material.xml",
+        "res/drawable/abc_ic_menu_overflow_material.xml",
+        "res/drawable/abc_ic_search_api_material.xml",
+        "res/drawable/abc_ic_voice_search_api_material.xml",
+        "res/drawable/abc_item_background_holo_dark.xml",
+        "res/drawable/abc_item_background_holo_light.xml",
+        "res/drawable/abc_list_selector_background_transition_holo_dark.xml",
+        "res/drawable/abc_list_selector_background_transition_holo_light.xml",
+        "res/drawable/abc_list_selector_holo_dark.xml",
+        "res/drawable/abc_list_selector_holo_light.xml",
+        "res/drawable/abc_ratingbar_indicator_material.xml",
+        "res/drawable/abc_ratingbar_material.xml",
+        "res/drawable/abc_ratingbar_small_material.xml",
+        "res/drawable/abc_seekbar_thumb_material.xml",
+        "res/drawable/abc_seekbar_tick_mark_material.xml",
+        "res/drawable/abc_seekbar_track_material.xml",
+        "res/drawable/abc_spinner_textfield_background_material.xml",
+        "res/drawable/abc_switch_thumb_material.xml",
+        "res/drawable/abc_tab_indicator_material.xml",
+        "res/drawable/abc_text_cursor_material.xml",
+        "res/drawable/abc_textfield_search_material.xml",
+        "res/drawable/abc_vector_test.xml",
+        "res/drawable/agree_btn_bg.9.png",
+        "res/drawable/agree_btn_bg_pressed.9.png",
+        "res/drawable/agree_btn_gary_bg.9.png",
+        "res/drawable/authority_split.9.png",
+        "res/drawable/background_login_btn.xml",
+        "res/drawable/bg_back.xml",
+        "res/drawable/bg_close.xml",
+        "res/drawable/btn_checkbox_checked_mtrl.xml",
+        "res/drawable/btn_checkbox_checked_to_unchecked_mtrl_animation.xml",
+        "res/drawable/btn_checkbox_unchecked_mtrl.xml",
+        "res/drawable/btn_checkbox_unchecked_to_checked_mtrl_animation.xml",
+        "res/drawable/btn_radio_off_mtrl.xml",
+        "res/drawable/btn_radio_off_to_on_mtrl_animation.xml",
+        "res/drawable/btn_radio_on_mtrl.xml"
+      ]
+    },
+    {
+      "apk": "data\\apks\\split_AssetPackAudioLQ.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    },
+    {
+      "apk": "data\\apks\\split_AssetPackConfig.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    },
+    {
+      "apk": "data\\apks\\split_AssetPackMain.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    },
+    {
+      "apk": "data\\apks\\split_AssetPackPatch1.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    },
+    {
+      "apk": "data\\apks\\split_AssetPackVideo.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    },
+    {
+      "apk": "data\\apks\\split_config.arm64_v8a.apk",
+      "valid_zip": true,
+      "abis": {
+        "arm64-v8a": [
+          "libAkConvolutionReverb.so",
+          "libAkMotion.so",
+          "libAkSoundEngine.so",
+          "libAkStereoDelay.so",
+          "libApmBacktrace.so",
+          "libCrankcaseAudioREVModelPlayer.so",
+          "libCrashSight.so",
+          "libCrashSightPlugin.so",
+          "libDolbyAtmosRenderer.so",
+          "libDolbyStereoRenderer.so",
+          "libGCloudVoice.so",
+          "libGPM.so",
+          "libGVoicePlugin.so",
+          "libMSDKPIXAppsFlyer.so",
+          "libMSDKPIXCore.so",
+          "libMSDKPIXFacebook.so",
+          "libMSDKPIXFirebase.so",
+          "libMSDKPIXGoogle.so",
+          "libMSDKPIXLine.so",
+          "libMSDKPIXSystem.so",
+          "libMSDKPIXTDM.so",
+          "libMSDKPIXUNO.so",
+          "libMSDKPIXWebView.so",
+          "libMSDKUnityAdapter.so",
+          "libMcDSP.so",
+          "libPapiQuickjs.so",
+          "libPixFFmpeg.so",
+          "libPixVideo.so",
+          "libPluginCrosCurl.so",
+          "libPuertsCore.so",
+          "libPxGameletCore.so",
+          "libQAPECSharp.qti.so",
+          "libResonanceAudio.so",
+          "libRoosterNN.so",
+          "libTDataMaster.so",
+          "libanogs.so",
+          "libanort.so",
+          "libcrosCurl.so",
+          "libdatastore_shared_counter.so",
+          "libgcloud.so",
+          "libgcloudcore.so",
+          "libmagtsdk.so",
+          "libpandora.so",
+          "libsaf.so",
+          "libsnapdragon_services_adk.qti.so",
+          "libsnapdragon_services_qape.qti.so",
+          "libtgpa.so",
+          "libunity.so",
+          "libvideotexture.so",
+          "libvivogameproxy.so"
+        ],
+        "armeabi-v7a": [],
+        "other": []
+      },
+      "has_manifest": true,
+      "localization_files": []
+    }
+  ],
+  "evidence_bundle": "reports\\rea_evidence\\rea_bundle.json",
+  "stripped_or_unavailable": [
+    "data\\apks\\base.apk",
+    "data\\apks\\split_AssetPackAudioLQ.apk",
+    "data\\apks\\split_AssetPackConfig.apk",
+    "data\\apks\\split_AssetPackMain.apk",
+    "data\\apks\\split_AssetPackPatch1.apk",
+    "data\\apks\\split_AssetPackVideo.apk",
+    "data\\apks\\split_config.arm64_v8a.apk"
+  ],
+  "server_authoritative_unknowns": [
+    "Server-side CSPRNG seed and per-spin roll state",
+    "Server-authoritative drop-weight overrides or dynamic pity adjustments",
+    "Account-level or region-level server-side A/B flags"
+  ]
+}

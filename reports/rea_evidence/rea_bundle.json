@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-25T18:12:26.156765+00:00",
+  "provider": "rea-cli",
+  "target_dir": "data\\apks",
+  "records": [
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\base.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_AssetPackAudioLQ.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_AssetPackConfig.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_AssetPackMain.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_AssetPackPatch1.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_AssetPackVideo.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    },
+    {
+      "provider": "rea-cli",
+      "target": "data\\apks\\split_config.arm64_v8a.apk",
+      "scope": "symbols_and_sections",
+      "status": "unavailable",
+      "reason": "`rea` CLI not found in PATH",
+      "findings": {}
+    }
+  ]
+}

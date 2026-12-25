@@ -1,0 +1,191 @@
+{
+  "preset_key": "codm_standard_legendary",
+  "target_tier": "epic_plus",
+  "spin_window": [
+    1,
+    3
+  ],
+  "total_observations_in_db": 40,
+  "observations_in_window": 36,
+  "overall": {
+    "test_name": "exact_binomial_wilson_z",
+    "segment_key": "overall",
+    "segment_value": "all",
+    "trials": 36,
+    "hits": 4,
+    "observed_rate": 0.111111,
+    "expected_rate": 0.068638,
+    "lift_ratio": 1.6188,
+    "z_score": 1.0079,
+    "p_value": 0.309378,
+    "adjusted_p_value": null,
+    "wilson_ci_95": [
+      0.044066,
+      0.253148
+    ],
+    "significant": false,
+    "verdict": "consistent_with_fair_rng"
+  },
+  "by_time_window": [
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "time_window",
+      "segment_value": "00_00_utc_reset",
+      "trials": 10,
+      "hits": 1,
+      "observed_rate": 0.1,
+      "expected_rate": 0.07601,
+      "lift_ratio": 1.3156,
+      "z_score": 0.2863,
+      "p_value": 0.5464,
+      "adjusted_p_value": 0.5464,
+      "wilson_ci_95": [
+        0.017876,
+        0.40415
+      ],
+      "significant": false,
+      "verdict": "consistent_with_fair_rng"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "time_window",
+      "segment_value": "afternoon",
+      "trials": 6,
+      "hits": 1,
+      "observed_rate": 0.166667,
+      "expected_rate": 0.073195,
+      "lift_ratio": 2.277,
+      "z_score": 0.8791,
+      "p_value": 0.36623,
+      "adjusted_p_value": 0.5464,
+      "wilson_ci_95": [
+        0.030053,
+        0.563503
+      ],
+      "significant": false,
+      "verdict": "low_sample_size"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "time_window",
+      "segment_value": "morning",
+      "trials": 9,
+      "hits": 1,
+      "observed_rate": 0.111111,
+      "expected_rate": 0.063184,
+      "lift_ratio": 1.7585,
+      "z_score": 0.591,
+      "p_value": 0.44424,
+      "adjusted_p_value": 0.5464,
+      "wilson_ci_95": [
+        0.019891,
+        0.435
+      ],
+      "significant": false,
+      "verdict": "low_sample_size"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "time_window",
+      "segment_value": "night",
+      "trials": 11,
+      "hits": 1,
+      "observed_rate": 0.090909,
+      "expected_rate": 0.063914,
+      "lift_ratio": 1.4224,
+      "z_score": 0.366,
+      "p_value": 0.516412,
+      "adjusted_p_value": 0.5464,
+      "wilson_ci_95": [
+        0.016232,
+        0.377358
+      ],
+      "significant": false,
+      "verdict": "consistent_with_fair_rng"
+    }
+  ],
+  "by_session_state": [
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "session_state",
+      "segment_value": "dormant_return",
+      "trials": 7,
+      "hits": 0,
+      "observed_rate": 0.0,
+      "expected_rate": 0.062038,
+      "lift_ratio": 0.0,
+      "z_score": -0.6804,
+      "p_value": 1.0,
+      "adjusted_p_value": 1.0,
+      "wilson_ci_95": [
+        0.0,
+        0.35433
+      ],
+      "significant": false,
+      "verdict": "low_sample_size"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "session_state",
+      "segment_value": "fresh_login",
+      "trials": 11,
+      "hits": 1,
+      "observed_rate": 0.090909,
+      "expected_rate": 0.076472,
+      "lift_ratio": 1.1888,
+      "z_score": 0.1802,
+      "p_value": 0.583177,
+      "adjusted_p_value": 0.777569,
+      "wilson_ci_95": [
+        0.016232,
+        0.377358
+      ],
+      "significant": false,
+      "verdict": "consistent_with_fair_rng"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "session_state",
+      "segment_value": "normal",
+      "trials": 12,
+      "hits": 2,
+      "observed_rate": 0.166667,
+      "expected_rate": 0.068806,
+      "lift_ratio": 2.4223,
+      "z_score": 1.3393,
+      "p_value": 0.197989,
+      "adjusted_p_value": 0.634645,
+      "wilson_ci_95": [
+        0.046965,
+        0.448031
+      ],
+      "significant": false,
+      "verdict": "consistent_with_fair_rng"
+    },
+    {
+      "test_name": "exact_binomial_wilson_z",
+      "segment_key": "session_state",
+      "segment_value": "post_loss",
+      "trials": 6,
+      "hits": 1,
+      "observed_rate": 0.166667,
+      "expected_rate": 0.06164,
+      "lift_ratio": 2.7039,
+      "z_score": 1.0697,
+      "p_value": 0.317322,
+      "adjusted_p_value": 0.634645,
+      "wilson_ci_95": [
+        0.030053,
+        0.563503
+      ],
+      "significant": false,
+      "verdict": "low_sample_size"
+    }
+  ],
+  "power_guidance": {
+    "baseline_rate": 0.068638,
+    "draws_needed_for_25pct_relative_lift": 1817,
+    "draws_needed_for_50pct_relative_lift": 480,
+    "note": "Benjamini-Hochberg FDR adjustment is applied across segment slices to prevent false positives when inspecting multiple time/session buckets."
+  }
+}

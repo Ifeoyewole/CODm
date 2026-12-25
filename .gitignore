@@ -20,3 +20,6 @@ exports/
 Thumbs.db
 .vscode/
 .idea/
+
+data/apks/
+*.apk

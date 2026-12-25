@@ -1,0 +1,68 @@
+{
+  "preset": "codm_standard_legendary",
+  "region": "10_cp",
+  "discount": "none",
+  "total_cost": 4550.0,
+  "items": [
+    {
+      "name": "Main Weapon",
+      "weight": 0.08,
+      "expected_spin": 9.8561,
+      "expected_cost": 4398.85
+    },
+    {
+      "name": "Operator Skin",
+      "weight": 1.25,
+      "expected_spin": 7.9672,
+      "expected_cost": 2449.72
+    },
+    {
+      "name": "Secondary Epic Blueprint",
+      "weight": 4.0,
+      "expected_spin": 6.1957,
+      "expected_cost": 1283.46
+    },
+    {
+      "name": "Emote / Melee",
+      "weight": 4.67,
+      "expected_spin": 5.9141,
+      "expected_cost": 1139.23
+    },
+    {
+      "name": "Calling Card",
+      "weight": 5.5,
+      "expected_spin": 5.6097,
+      "expected_cost": 994.95
+    },
+    {
+      "name": "Avatar / Frame",
+      "weight": 6.5,
+      "expected_spin": 5.2939,
+      "expected_cost": 857.65
+    },
+    {
+      "name": "Tactical / Lethal",
+      "weight": 10.0,
+      "expected_spin": 4.4761,
+      "expected_cost": 557.66
+    },
+    {
+      "name": "Vehicle / Backpack",
+      "weight": 11.0,
+      "expected_spin": 4.2979,
+      "expected_cost": 502.46
+    },
+    {
+      "name": "Wingsuit / Charm",
+      "weight": 28.0,
+      "expected_spin": 2.7201,
+      "expected_cost": 156.66
+    },
+    {
+      "name": "Parachute",
+      "weight": 29.0,
+      "expected_spin": 2.6691,
+      "expected_cost": 149.37
+    }
+  ]
+}
